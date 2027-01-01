@@ -630,6 +630,7 @@ public:
         pmic_ = std::make_unique<Axp2101PowerManager>(i2c_bus);
         pmic_->Init();
 
+#if !CONFIG_AS_POCKET_PLANET
 #if CONFIG_AS_ENABLE_LVGL
         display_ = std::make_unique<RoundAmoledDisplay>(event_queue_);
 #else
@@ -652,6 +653,7 @@ public:
         rtc_ = std::make_unique<Pcf85063RtcClock>(i2c_bus);
         rtc_->Init();
 
+#endif  // The standalone game owns the screen and needs no codec, IMU or RTC.
         InitBootButtonAndInputTask();
         return ESP_OK;
     }

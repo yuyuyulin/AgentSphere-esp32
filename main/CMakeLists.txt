@@ -1,3 +1,15 @@
+if(CONFIG_AS_POCKET_PLANET)
+    idf_component_register(
+        SRCS "planet/firmware.cc" "planet/game.cc"
+             "ui/round_amoled/planet/view.cc"
+             "boards/waveshare_1_75c/planet_display.cc"
+             "boards/waveshare_1_75c/waveshare_1_75c_board.cc"
+        INCLUDE_DIRS "."
+        EMBED_FILES "ui/round_amoled/planet/planet.atlas"
+    )
+    return()
+endif()
+
 set(APP_SRCS
     "main.cc"
     "app/application.cc"

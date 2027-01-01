@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>口袋星球 · 离线试玩</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 48% 30%,#24485c,#101e36 65%,#091328);color:#f7e9c1;font-family:system-ui,sans-serif;display:grid;place-content:center;justify-items:center;gap:24px}
+header{font-size:23px;letter-spacing:6px;font-weight:600}
+canvas{width:min(90vw,72svh,545px);height:auto;border-radius:50%;background:#071623;touch-action:none;cursor:pointer;box-shadow:0 0 0 9px #0b1521,0 0 0 11px #79979f,0 0 0 15px #1b3444,0 16px 36px 12px #020b2077}
+footer{text-align:center;font-size:14px;line-height:1.8;color:#bdced7;margin-top:8px}
+@media(max-height:560px){header{display:none}footer{font-size:12px}}
+</style>
+<header>口袋星球</header>
+<canvas width="466" height="466" aria-label="口袋星球圆屏，可点击"></canvas>
+<footer>轻点星灵互动 · 点名字查看成长<br>离线试玩，照顾里可以模拟过夜</footer>
+<script>
+const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const m=new WebAssembly.Instance(new WebAssembly.Module(bytes('@wasm@'))).exports;
+m.__wasm_call_ctors();
+const buffer=m.memory.buffer;
+new Uint8Array(buffer,m.atlas()).set(bytes('@atlas@'));
+const save=new Uint8Array(buffer,m.record(),m.length());
+const key='pocketplanet:offline:1';
+const warning=()=>document.querySelector('footer').textContent='当前浏览器无法保存进度，请保持页面打开';
+try {
+  const old=localStorage.getItem(key);
+  if(old && bytes(old).length===save.length){save.set(bytes(old));m.restore();}
+} catch {warning();}
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+const image=ctx.createImageData(466,466);
+function paint(dt){
+  const frame=new Uint16Array(buffer,m.draw(dt),466*466);
+  const out=image.data;
+  for(let i=0,p=0;i<frame.length;++i){
+    let v=frame[i];
+    out[p++]=(v>>11)*255/31;out[p++]=((v>>5)&63)*255/63;out[p++]=(v&31)*255/31;out[p++]=255;
+  }
+  ctx.putImageData(image,0,0);
+}
+canvas.onpointerdown=e=>{
+  const r=canvas.getBoundingClientRect();
+  if(m.tap((e.clientX-r.left)*466/r.width,(e.clientY-r.top)*466/r.height)){
+    try{localStorage.setItem(key,btoa(String.fromCharCode(...save)));}catch{warning();}
+  }
+  paint(0);
+};
+paint(0);
+let last=performance.now();
+setInterval(()=>{const now=performance.now();if(!document.hidden)paint(Math.min(250,Math.round(now-last)));last=now;},80);
+</script>
+<!-- Glyphs derived from the Source Han Sans SC font.
+@license@
+-->
+</html>

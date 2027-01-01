@@ -25,6 +25,11 @@ menu "AgentSphere Device Configuration"
         help
             Disable LVGL for screenless ESP32 targets to minimize Flash/RAM footprint.
 
+    config AS_POCKET_PLANET
+        bool "Boot directly into offline Pocket Planet (no assistant or network)"
+        depends on AS_BOARD_WAVESHARE_1_75C && AS_ENABLE_LVGL
+        default n
+
     config AS_BRINGUP_DIAGNOSTICS
         bool "Run Step 0 hardware bring-up diagnostics on boot"
         default y
